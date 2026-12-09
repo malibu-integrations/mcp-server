@@ -1,0 +1,58 @@
+{
+  "name": "@malibu-ai/mcp-server",
+  "version": "0.1.0",
+  "mcpName": "io.github.malibu-integrations/mcp-server",
+  "description": "MCP server exposing Malibu's 52+ uncensored, hardware-attested TEE, and frontier AI models over stdio",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "malibu-mcp-server": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "smithery.yaml",
+    "server.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malibu-integrations/mcp-server.git"
+  },
+  "homepage": "https://malibu.tech/console/keys/?ref=ghmcp",
+  "bugs": {
+    "url": "https://github.com/malibu-integrations/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "malibu",
+    "uncensored",
+    "tee",
+    "claude",
+    "cursor",
+    "cline"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "test": "node --test test/mcp-server.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^7.0.2"
+  }
+}

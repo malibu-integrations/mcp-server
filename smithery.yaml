@@ -1,0 +1,23 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - MALIBU_API_KEY
+    properties:
+      MALIBU_API_KEY:
+        type: string
+        description: Malibu API key from https://malibu.tech/console/keys/?ref=ghmcp
+      MALIBU_BASE_URL:
+        type: string
+        default: https://api.malibu.tech/v1
+        description: Optional override for the Malibu API base URL
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@malibu-ai/mcp-server'],
+      env: {
+        MALIBU_API_KEY: config.MALIBU_API_KEY,
+        ...(config.MALIBU_BASE_URL ? { MALIBU_BASE_URL: config.MALIBU_BASE_URL } : {}),
+      },
+    })
