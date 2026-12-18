@@ -128,7 +128,7 @@ export class MalibuClient {
   }): Promise<{ source: 'authenticated' | 'public_catalog'; models: MalibuModelInfo[] }> {
     const apiKey = this.resolveApiKey();
     const [rateCard, routerStats] = await Promise.all([
-      this.fetchJsonSafe(`${this.baseUrl}/rate-card`),
+      this.fetchRateCard(),
       this.fetchJsonSafe(`${this.baseUrl}/stats/router.json`),
     ]);
 
@@ -219,6 +219,14 @@ export class MalibuClient {
       inputPerMillionUsd: rate ? creditsToUsdPerMtok(rate.prompt_rate_per_mtok, rateScale) : undefined,
       outputPerMillionUsd: rate ? creditsToUsdPerMtok(rate.completion_rate_per_mtok, rateScale) : undefined,
     };
+  }
+
+  // Routed models are priced in the merged view (signed rows plus routed
+  // rows); fall back to the plain signed card if the merged view fails.
+  private async fetchRateCard(): Promise<Record<string, any> | null> {
+    const merged = await this.fetchJsonSafe(`${this.baseUrl}/rate-card?include_routed=1`);
+    if (merged && merged.rows && typeof merged.rows === 'object') return merged;
+    return this.fetchJsonSafe(`${this.baseUrl}/rate-card`);
   }
 
   private async fetchJsonSafe(url: string): Promise<Record<string, any> | null> {
