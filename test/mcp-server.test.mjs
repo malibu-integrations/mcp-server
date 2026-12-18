@@ -76,7 +76,7 @@ test('malibu_list_models combines catalog, TEE flags, and pricing', async () => 
     apiKey: 'mp_test_key',
     fetchImpl: async (url) => {
       const u = String(url);
-      if (u.endsWith('/rate-card')) {
+      if (u.endsWith('/rate-card?include_routed=1')) {
         return new Response(
           JSON.stringify({
             rows: {
@@ -124,6 +124,39 @@ test('malibu_list_models combines catalog, TEE flags, and pricing', async () => 
     assert.equal(parsed.models[0].id, 'deepseek/deepseek-v4.1-flash-uncensored-tee');
     assert.equal(parsed.models[0].tee, true);
     assert.equal(parsed.models[0].inputPerMillionUsd, 0.29);
+  } finally {
+    await mcpClient.close();
+    await server.close();
+  }
+});
+
+test('malibu_list_models prices from the plain card when the merged view fails', async () => {
+  const seen = [];
+  const malibuClient = new MalibuClient({
+    apiKey: 'mp_test_key',
+    fetchImpl: async (url) => {
+      const u = String(url);
+      seen.push(u);
+      if (u.endsWith('/rate-card?include_routed=1')) return new Response('{}', { status: 429 });
+      if (u.endsWith('/rate-card')) {
+        return new Response(
+          JSON.stringify({ rows: { 'deepseek/deepseek-v4.1-flash': { prompt_rate_per_mtok: 140000 } } }),
+          { status: 200 },
+        );
+      }
+      if (u.endsWith('/stats/router.json')) return new Response(JSON.stringify({ models: [] }), { status: 200 });
+      return new Response(JSON.stringify({ data: [{ id: 'deepseek/deepseek-v4.1-flash' }] }), { status: 200 });
+    },
+  });
+
+  const { mcpClient, server } = await connectTestServer(malibuClient);
+  try {
+    const res = await mcpClient.callTool({ name: 'malibu_list_models', arguments: {} });
+    const parsed = JSON.parse(res.content[0].text);
+    assert.equal(parsed.models[0].id, 'deepseek/deepseek-v4.1-flash');
+    assert.equal(parsed.models[0].inputPerMillionUsd, 0.14);
+    assert.ok(seen.some((u) => u.endsWith('/rate-card?include_routed=1')));
+    assert.ok(seen.some((u) => u.endsWith('/rate-card')));
   } finally {
     await mcpClient.close();
     await server.close();
