@@ -1,6 +1,6 @@
 {
   "name": "@malibu-ai/mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.malibu-integrations/mcp-server",
   "description": "MCP server exposing Malibu's 52+ uncensored, hardware-attested TEE, and frontier AI models over stdio",
   "license": "MIT",
