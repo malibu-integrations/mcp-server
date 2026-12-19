@@ -30,7 +30,7 @@ function buildMessages(input: {
 export function createMalibuMcpServer(client: MalibuClient = new MalibuClient()): McpServer {
   const server = new McpServer({
     name: 'malibu-mcp-server',
-    version: '0.1.0',
+    version: '0.1.1',
   });
 
   server.registerTool(
